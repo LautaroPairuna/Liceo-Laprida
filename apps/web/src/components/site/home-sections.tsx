@@ -69,7 +69,7 @@ export function CatalogSection({ content, courses }: { content: SiteContent; cou
                   <span className="format-lockup">
                     <img
                       className="format-logo"
-                      src="/red-cima-logo.png"
+                      src="/red-cima-logo-inverse.png"
                       alt="Red Cima"
                       width={491}
                       height={192}
@@ -617,9 +617,6 @@ export function ContactSection({ content }: { content: SiteContent }) {
                   </div>
                 </>
               ) : null}
-              <p className="contact-red-note">
-                La cursada digital no tiene sede. El material está en el campus.
-              </p>
             </div>
 
             <div className="contact-red-side">
@@ -641,27 +638,6 @@ export function ContactSection({ content }: { content: SiteContent }) {
                     </span>
                   </li>
                 </ol>
-              </div>
-              <div className="contact-red-formats">
-                {digital.map((item) => {
-                  const points = content.catalogCopy?.[item.id]?.points ?? [];
-                  return (
-                    <div key={item.id} className={`contact-red-format contact-red-${item.id}`}>
-                      <strong>{item.name}</strong>
-                      <p>{content.catalogCopy?.[item.id]?.detail || item.detail}</p>
-                      {points.length ? (
-                        <ul className="format-points">
-                          {points.map((point) => (
-                            <li key={point}>{point}</li>
-                          ))}
-                        </ul>
-                      ) : null}
-                      <Link href={`/cursos?modalidad=${item.id}`}>
-                        Ver cursos {item.name.toLocaleLowerCase("es")} <IconArrow />
-                      </Link>
-                    </div>
-                  );
-                })}
               </div>
             </div>
           </article>

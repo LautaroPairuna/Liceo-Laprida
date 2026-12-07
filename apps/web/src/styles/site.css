@@ -1856,7 +1856,8 @@ p {
   z-index: 2;
   margin-top: clamp(48px, 6vw, 76px);
   margin-bottom: -32px;
-  padding-bottom: 10px;
+  /* 32px is covered by the next section; the rest keeps navy visible under the cards. */
+  padding-bottom: 36px;
   background: var(--navy);
   color: white;
   box-shadow: 0 22px 48px rgba(8, 47, 91, 0.24);
@@ -1917,6 +1918,7 @@ p {
 .review-marquee {
   min-width: 0;
   overflow: hidden;
+  padding-bottom: 8px;
   padding-left: max(24px, calc((100% - 1180px) / 2));
   mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 40px), transparent);
 }
@@ -2233,12 +2235,6 @@ p {
   grid-template-columns: 1fr 1fr;
   min-height: calc(100svh - var(--header));
 }
-.contact-red-format .format-points {
-  max-width: none;
-}
-.contact-red-format .format-points li {
-  color: var(--ink);
-}
 /* Single-brand deploys: content sits in the site container instead of hugging the viewport edges. */
 @media (min-width: 821px) {
   .contact-halves[data-count="1"] {
@@ -2290,10 +2286,6 @@ p {
   .contact-halves[data-count="1"] .contact-red-main,
   .contact-halves[data-count="1"] .contact-red-side {
     flex: 1 1 0;
-  }
-  .contact-halves[data-count="1"] .contact-red-formats {
-    flex: none;
-    grid-template-rows: none;
   }
 }
 .contact-red-main,
@@ -2758,65 +2750,6 @@ p {
 .contact-red-steps li span {
   color: var(--muted);
   font-size: 0.95rem;
-}
-.contact-red-formats {
-  flex: 1;
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: 14px;
-}
-.contact-red-format {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  padding: 18px 18px 16px 22px;
-  border-radius: 16px;
-  background: white;
-  box-shadow: 0 8px 24px rgba(8, 47, 91, 0.1);
-}
-.contact-red-format strong {
-  color: var(--navy);
-  font-family: var(--display);
-  font-size: clamp(1.7rem, 2.2vw, 2.15rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-.contact-red-format p {
-  color: var(--muted);
-}
-.contact-red-format a {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--blue);
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.contact-red-format a svg {
-  width: 18px;
-  height: 18px;
-}
-.contact-red-format a:hover {
-  color: var(--navy);
-}
-.contact-red-hibrido {
-  box-shadow:
-    inset 6px 0 0 var(--maize),
-    0 8px 24px rgba(8, 47, 91, 0.1);
-}
-.contact-red-virtual {
-  box-shadow:
-    inset 6px 0 0 var(--sky),
-    0 8px 24px rgba(8, 47, 91, 0.1);
-}
-.contact-red-note {
-  max-width: 44ch;
-  color: var(--muted);
-  font-size: 1rem;
 }
 .btn-whatsapp {
   background: #25d366;
