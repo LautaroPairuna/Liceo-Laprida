@@ -12,6 +12,7 @@ import {
 import { hasFormat, siteBrand } from "@/lib/brand";
 import { defaultFormat, isFormat } from "@/lib/institution";
 import { getSite } from "@/lib/site";
+import { siteUrl } from "@/lib/site-url";
 
 const CATALOG_KEYS = ["modalidad", "area", "q", "duracion", "inicio"];
 
@@ -32,7 +33,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     redirect(`/cursos?${next.toString()}`);
   }
   const { hero, learning, contact } = content;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
@@ -71,7 +71,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {hero.video ? (
             <AmbientVideo src={hero.video} poster={hero.poster} />
           ) : (
-            <img src={hero.poster} alt="" />
+            <img src={hero.poster} alt="" fetchPriority="high" />
           )}
         </div>
         <div className="hero-inner">
@@ -98,7 +98,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <div className="home-record">
         <section className="home-bridge snap-section" aria-labelledby="aprender-title">
           <div className="section-wrap bridge-layout">
-            <div className="bridge-copy">
+            <div className="bridge-copy" data-reveal>
               <p className="section-kicker">{learning.kicker}</p>
               <h2 id="aprender-title">{learning.title}</h2>
               <p>{learning.text}</p>
@@ -111,12 +111,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
             <section
               className="learning-gallery"
+              data-reveal-stagger
               aria-label="Alumnos aprendiendo en clases prácticas"
             >
               {learning.photos.map((photo, index) => (
                 <figure
                   key={`${photo.caption}-${index}`}
                   className={index === 0 ? "learning-gallery-main" : undefined}
+                  data-reveal
                 >
                   {photo.src ? (
                     <img

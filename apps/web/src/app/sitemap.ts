@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteBrand } from "@/lib/brand";
 import { getSite } from "@/lib/site";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { siteUrl } from "@/lib/site-url";
 
 export const revalidate = 0;
 

@@ -18,6 +18,7 @@ npm install
 npm run db:migrate -w api        # aplica las migraciones
 npm run db:seed -w api           # carga contenido, cursos y fichas de ejemplo
 npm run admin:create -w api -- correo@dominio una-clave-larga "Nombre"
+# Si el correo ya existe, le cambia la clave (sirve para recuperar el acceso).
 npm run uploads:prune -w api        # lista las fotos huérfanas (>24 h); con -- --apply las borra
 npm run dev                      # API (:4000/api/health) y web (:3000) juntos
 # o por separado: npm run dev:api / npm run dev:web
@@ -65,13 +66,13 @@ Con `ADMIN_TEMP_PASSWORD` cargada, `/admin/login` pide solo esa clave y abre ses
 
 ## Deploy en Dokploy
 
-Un solo servicio con Railpack (`railpack.json` en la raíz). El arranque (`node scripts/start.mjs`) aplica las migraciones y levanta los dos procesos en el mismo contenedor: la API en el puerto 4000 (heap 256 MB) y la web standalone en `PORT` (3000 por defecto, heap 384 MB). Si cualquiera de los dos se cae, el contenedor se baja entero para que Dokploy lo reinicie.
+Un solo servicio con Railpack (`railpack.json` en la raíz). `scripts/arrancar.sh` levanta los dos procesos en el mismo contenedor: la API en el puerto 4000 y la web standalone en `PORT` (3000 por defecto). Si cualquiera de los dos se cae, corta el otro y el contenedor se baja para que Dokploy lo reinicie.
 
-- Railpack 0.39 o superior y `RAILPACK_PRUNE_DEPS=true` (el arranque solo usa `node` y el CLI de Prisma, que está en `dependencies`).
-- Memory Limit: unos 1,3 GB (el doble de la suma de los dos heaps).
+- Railpack 0.39 o superior. La imagen lleva solo Node, el standalone de la web y la API empaquetada con esbuild en `apps/api/dist/bundle` (`apps/api/scripts/empaquetar.mjs`): ni `node_modules` de la raíz ni el código. `RAILPACK_PRUNE_DEPS` no cambia nada.
+- Tope de heap de los dos procesos en `NODE_OPTIONS` de `deploy.variables` del `railpack.json` (no en el Environment del servicio, que llega también al build). Memory Limit: 1 GB.
 - Puerto del dominio: el de la web (3000). La API no se expone; la web la alcanza por `127.0.0.1:4000`.
 - Bind mount de fotos en `/srv/uploads/liceo-laprida`, con `UPLOADS_DIR` igual al Mount Path.
-- Una sola réplica: las migraciones corren en cada arranque.
+- Las migraciones no corren al arrancar: la imagen no lleva el CLI de Prisma. Antes de desplegar una versión con migraciones nuevas, aplicarlas desde la máquina de desarrollo por el túnel SSH: `npx prisma migrate deploy` en `apps/api` con la `DATABASE_URL` de producción.
 
 En el VPS no hay `.env`: todo va en la pestaña Environment del servicio.
 
@@ -94,7 +95,7 @@ En el VPS no hay `.env`: todo va en la pestaña Environment del servicio.
 
 1. Crear la base y el usuario en la instancia MySQL compartida.
 2. Crear el servicio, cargar las variables y el bind mount, y desplegar.
-3. En la terminal del contenedor: `node apps/api/dist/scripts/seed.js` y `node apps/api/dist/scripts/create-admin.js correo clave Nombre`.
+3. Aplicar las migraciones por el túnel (`npx prisma migrate deploy` en `apps/api`), y en la terminal del contenedor: `node apps/api/dist/bundle/seed.mjs` y `node apps/api/dist/bundle/create-admin.mjs correo clave Nombre`.
 4. En Mercado Pago, _Tus integraciones → Webhooks_: URL `https://dominio/api/webhooks/mercadopago`, evento **Order (Mercado Pago)**; copiar la clave secreta a `MP_WEBHOOK_SECRET` y probar con "Simular notificación".
 
 ## Plataforma educativa

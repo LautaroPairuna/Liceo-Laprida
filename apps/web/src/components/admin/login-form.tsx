@@ -8,6 +8,16 @@ import { BrandMark } from "../brand-mark";
 
 type SignInError = { status: number } | null;
 
+// Solo el 401 es una clave equivocada; el resto son problemas del servidor y conviene
+// que se distingan, para no buscar el error en la clave.
+function loginError(status: number, quickAccess: boolean) {
+  if (status === 401)
+    return quickAccess ? "La contraseña no coincide." : "El correo o la contraseña no coinciden.";
+  if (status === 429) return "Demasiados intentos. Esperá un minuto.";
+  if (status === 403) return "El servidor rechazó el origen del pedido (revisá PUBLIC_SITE_URL).";
+  return `No se pudo iniciar sesión (error ${status}). Probá de nuevo en un rato.`;
+}
+
 /** With quickAccess, the panel opens with the temporary ADMIN_TEMP_PASSWORD alone. */
 export function LoginForm({ quickAccess = false }: { quickAccess?: boolean }) {
   const titleId = useId();
@@ -28,13 +38,7 @@ export function LoginForm({ quickAccess = false }: { quickAccess?: boolean }) {
         })
       : await authClient.signIn.email({ email: String(form.get("email")), password });
     if (signInError) {
-      setError(
-        signInError.status === 429
-          ? "Demasiados intentos. Esperá un minuto."
-          : quickAccess
-            ? "La contraseña no coincide."
-            : "El correo o la contraseña no coinciden.",
-      );
+      setError(loginError(signInError.status, quickAccess));
       setSending(false);
       return;
     }
