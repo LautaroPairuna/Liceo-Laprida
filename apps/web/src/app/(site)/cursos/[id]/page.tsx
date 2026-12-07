@@ -3,7 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { CourseCard } from "@/components/site/course-card";
-import { courseFormats, formatMoney, isFormat, modalityById } from "@/lib/institution";
+import {
+  courseFormats,
+  defaultFormat,
+  formatMoney,
+  isFormat,
+  modalityById,
+} from "@/lib/institution";
 import { getCourse } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/cursos/[id]">): Promise<Metadata> {
@@ -69,7 +75,7 @@ export default async function CourseDetailPage({
         <img src={course.image} alt="" width="1400" height="900" fetchPriority="high" />
         <div className="detail-hero-copy enter">
           <Link
-            href={`/cursos?modalidad=${activeFormat?.id ?? "presencial"}&area=${course.category}`}
+            href={`/cursos?modalidad=${activeFormat?.id ?? defaultFormat}&area=${course.category}`}
             className="eyebrow light"
           >
             {category.name}
@@ -147,7 +153,7 @@ export default async function CourseDetailPage({
             </div>
           </dl>
           <Link
-            href={`/inscripcion?curso=${course.id}&modalidad=${activeFormat?.id ?? "presencial"}`}
+            href={`/inscripcion?curso=${course.id}&modalidad=${activeFormat?.id ?? defaultFormat}`}
             className="btn btn-enroll btn-full"
           >
             Inscribirme

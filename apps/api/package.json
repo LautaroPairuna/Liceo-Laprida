@@ -21,6 +21,8 @@
     "db:seed:prod": "node dist/scripts/seed.js",
     "admin:create": "tsx src/scripts/create-admin.ts",
     "admin:create:prod": "node dist/scripts/create-admin.js",
+    "uploads:prune": "tsx src/scripts/prune-uploads.ts",
+    "uploads:prune:prod": "node dist/scripts/prune-uploads.js",
     "postinstall": "prisma generate"
   },
   "dependencies": {

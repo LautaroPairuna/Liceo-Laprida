@@ -12,16 +12,30 @@ export type PricedCourse = {
   durationMonths: number;
 };
 
+const MAX_DISCOUNT = 90;
+
+/** First number in the value, accepting "," or "." as decimal separator. */
+function parseNumber(value: unknown): number | undefined {
+  if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
+  const match = String(value ?? "")
+    .replace(",", ".")
+    .match(/-?\d+(?:\.\d+)?/);
+  return match ? Number(match[0]) : undefined;
+}
+
+function clampDiscount(value: number) {
+  return Math.min(MAX_DISCOUNT, Math.max(0, Math.round(value)));
+}
+
 export function discountFor(
   course: PricedCourse,
   offers: OffersContent | undefined,
   promo?: Promo,
 ) {
-  if (promo === "grupo3")
-    return Number(String(offers?.group?.value ?? "").replace(/\D/g, "")) || 10;
+  if (promo === "grupo3") return clampDiscount(parseNumber(offers?.group?.value) ?? 10);
   if (promo === "oferta") {
     const offer = offers?.courses?.find((item) => item.id === course.id);
-    return Number(offer?.discount) || 0;
+    return clampDiscount(parseNumber(offer?.discount) ?? 0);
   }
   return 0;
 }

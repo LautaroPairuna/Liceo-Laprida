@@ -14,11 +14,11 @@ export class EnrollmentsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list() {
-    const rows = await this.prisma.enrollment.findMany({
-      orderBy: { createdAt: "desc" },
-      take: LIST_LIMIT,
-    });
-    return rows.map(toAdminEnrollment);
+    const [rows, total] = await Promise.all([
+      this.prisma.enrollment.findMany({ orderBy: { createdAt: "desc" }, take: LIST_LIMIT }),
+      this.prisma.enrollment.count(),
+    ]);
+    return { items: rows.map(toAdminEnrollment), total };
   }
 
   async create({ expectedUpdatedAt: _, ...input }: AdminEnrollmentInput) {

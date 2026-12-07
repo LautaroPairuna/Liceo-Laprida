@@ -9,7 +9,17 @@ function escapeHtml(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
-export default function LiceoMap({ name, address }: { name: string; address: string }) {
+// `avoid` is a selector for an element floating over the map (desktop only): the map zoom control moves
+// to the right and the marker is shifted into the visible area beside that element.
+export default function LiceoMap({
+  name,
+  address,
+  avoid,
+}: {
+  name: string;
+  address: string;
+  avoid?: string;
+}) {
   const mapElement = useRef<HTMLDivElement>(null);
 
   // Leaflet owns this DOM node: the map is created on mount and torn down when the address changes.
@@ -19,7 +29,9 @@ export default function LiceoMap({ name, address }: { name: string; address: str
       center: [coords.lat, coords.lng],
       zoom: 17,
       scrollWheelZoom: false,
+      zoomControl: !avoid,
     });
+    if (avoid) L.control.zoom({ position: "topright" }).addTo(map);
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
@@ -40,15 +52,36 @@ export default function LiceoMap({ name, address }: { name: string; address: str
       .openPopup();
 
     const refresh = () => map.invalidateSize();
-    requestAnimationFrame(refresh);
+    const desktop = window.matchMedia("(min-width: 821px)");
+    const recenter = () => {
+      map.setView([coords.lat, coords.lng], map.getZoom(), { animate: false });
+      const container = mapElement.current;
+      const cover = avoid ? document.querySelector(avoid) : null;
+      if (!container || !cover || !desktop.matches) return;
+      const covered =
+        cover.getBoundingClientRect().right + 24 - container.getBoundingClientRect().left;
+      if (covered > 0) map.panBy([-covered / 2, 0], { animate: false });
+    };
+    const frame = requestAnimationFrame(() => {
+      refresh();
+      recenter();
+    });
     const observer = new ResizeObserver(refresh);
     observer.observe(mapElement.current);
+    // Reapply (or drop) the desktop offset only when the viewport crosses the breakpoint, so user panning is kept.
+    const onBreakpointChange = () => {
+      refresh();
+      recenter();
+    };
+    if (avoid) desktop.addEventListener("change", onBreakpointChange);
 
     return () => {
+      cancelAnimationFrame(frame);
+      desktop.removeEventListener("change", onBreakpointChange);
       observer.disconnect();
       map.remove();
     };
-  }, [address, name]);
+  }, [address, name, avoid]);
 
   return (
     <section

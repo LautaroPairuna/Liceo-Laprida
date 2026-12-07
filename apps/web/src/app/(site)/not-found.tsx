@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { siteBrand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Página no encontrada | Red Cima",
+  title: `Página no encontrada | ${siteBrand.name}`,
   robots: { index: false },
 };
 

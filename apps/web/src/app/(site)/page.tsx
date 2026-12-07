@@ -9,7 +9,8 @@ import {
   OffersSection,
   StudentsSection,
 } from "@/components/site/home-sections";
-import { isFormat } from "@/lib/institution";
+import { hasFormat, siteBrand } from "@/lib/brand";
+import { defaultFormat, isFormat } from "@/lib/institution";
 import { getSite } from "@/lib/site";
 
 const CATALOG_KEYS = ["modalidad", "area", "q", "duracion", "inicio"];
@@ -26,7 +27,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     );
     if (!isFormat(next.get("modalidad"))) {
       const area = content.categories.find((category) => category.id === next.get("area"));
-      next.set("modalidad", area?.modes[0] ?? "presencial");
+      next.set("modalidad", area?.modes[0] ?? defaultFormat);
     }
     redirect(`/cursos?${next.toString()}`);
   }
@@ -35,23 +36,27 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
-    name: content.brand.name,
+    name: siteBrand.id === "all" ? content.brand.name : siteBrand.name,
     url: siteUrl,
-    logo: `${siteUrl}/red-cima-logo.svg`,
+    logo: `${siteUrl}${siteBrand.logo}`,
     email: contact.email,
     telephone: `+${contact.phoneRaw}`,
     sameAs: [contact.instagram, contact.facebook].filter(Boolean),
-    subOrganization: {
-      "@type": "EducationalOrganization",
-      name: contact.legalName,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: contact.address,
-        postalCode: contact.postal,
-        addressLocality: contact.locality,
-        addressCountry: "AR",
-      },
-    },
+    ...(hasFormat("presencial")
+      ? {
+          subOrganization: {
+            "@type": "EducationalOrganization",
+            name: contact.legalName,
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: contact.address,
+              postalCode: contact.postal,
+              addressLocality: contact.locality,
+              addressCountry: "AR",
+            },
+          },
+        }
+      : {}),
   };
 
   return (
@@ -131,7 +136,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <StudentsSection reviews={content.reviews} />
         </section>
 
-        <InstitutionSection content={content} />
+        {hasFormat("presencial") ? <InstitutionSection content={content} /> : null}
       </div>
 
       <ContactSection content={content} />

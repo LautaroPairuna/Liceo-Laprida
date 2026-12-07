@@ -29,7 +29,11 @@ export class PaymentsService {
     const outcome = orderOutcome(order, enrollment);
 
     if (enrollment.payment === "aprobado") {
-      if (outcome.payment !== "rechazado") return;
+      if (outcome.payment !== "rechazado") {
+        // A previous run may have committed the approval and then failed to enqueue.
+        if (enrollment.access === "pendiente") await this.enqueueGrant(enrollment.id);
+        return;
+      }
       this.logger.warn(`[pagos] ${enrollment.id}: pago aprobado revertido (${order.status})`);
       await this.prisma.enrollment.updateMany({
         where: { id: enrollment.id, payment: "aprobado" },
@@ -54,12 +58,10 @@ export class PaymentsService {
       },
     });
 
-    if (approved && count) {
-      await this.accessQueue.add(
-        "grant",
-        { enrollmentId: enrollment.id },
-        { jobId: `access-${enrollment.id}` },
-      );
-    }
+    if (approved && count) await this.enqueueGrant(enrollment.id);
+  }
+
+  private async enqueueGrant(enrollmentId: string) {
+    await this.accessQueue.add("grant", { enrollmentId }, { jobId: `access-${enrollmentId}` });
   }
 }

@@ -1,5 +1,6 @@
-import { Controller, Get, Param } from "@nestjs/common";
+import { Controller, Get, Param, Query } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
+import { parseBrand } from "./brand-content.js";
 import { SiteService } from "./site.service.js";
 
 @SkipThrottle()
@@ -8,8 +9,8 @@ export class SiteController {
   constructor(private readonly site: SiteService) {}
 
   @Get()
-  all() {
-    return this.site.site();
+  all(@Query("marca") marca?: string) {
+    return this.site.site(parseBrand(marca));
   }
 
   @Get("courses/:id")

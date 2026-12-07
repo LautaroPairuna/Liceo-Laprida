@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/site/checkout-form";
+import { siteBrand } from "@/lib/brand";
 import { getSite } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Inscripción | Red Cima",
+  title: `Inscripción | ${siteBrand.name}`,
   description: "Completá tu inscripción y coordiná cupo, turno y forma de pago.",
   robots: { index: false },
 };

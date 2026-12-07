@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { PaymentResult } from "@/components/site/payment-result";
+import { siteBrand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Estado de tu inscripción | Red Cima",
+  title: `Estado de tu inscripción | ${siteBrand.name}`,
   robots: { index: false },
 };
 

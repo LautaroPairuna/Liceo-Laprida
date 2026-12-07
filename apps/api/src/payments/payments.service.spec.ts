@@ -14,7 +14,7 @@ const order: GatewayOrder = {
 };
 
 function setup(
-  enrollment: { id: string; amount: number; payment: string } | null,
+  enrollment: { id: string; amount: number; payment: string; access?: string } | null,
   updated = 1,
   gatewayOrder: GatewayOrder = order,
 ) {
@@ -81,6 +81,36 @@ describe("PaymentsService.applyOrder", () => {
     await service.applyOrder("ORD01");
 
     expect(prisma.enrollment.updateMany).not.toHaveBeenCalled();
+    expect(queue.add).not.toHaveBeenCalled();
+  });
+
+  it("re-queues the access on retry when the first enqueue failed after approving", async () => {
+    const first = setup({ id: "enr_1", amount: 66000, payment: "pendiente" });
+    first.queue.add.mockRejectedValueOnce(new Error("redis down"));
+
+    await expect(first.service.applyOrder("ORD01")).rejects.toThrow("redis down");
+
+    const retry = setup({ id: "enr_1", amount: 66000, payment: "aprobado", access: "pendiente" });
+    await retry.service.applyOrder("ORD01");
+
+    expect(retry.prisma.enrollment.updateMany).not.toHaveBeenCalled();
+    expect(retry.queue.add).toHaveBeenCalledWith(
+      "grant",
+      { enrollmentId: "enr_1" },
+      { jobId: "access-enr_1" },
+    );
+  });
+
+  it("does not re-queue access for an approved enrollment whose access is already granted", async () => {
+    const { service, queue } = setup({
+      id: "enr_1",
+      amount: 66000,
+      payment: "aprobado",
+      access: "otorgado",
+    });
+
+    await service.applyOrder("ORD01");
+
     expect(queue.add).not.toHaveBeenCalled();
   });
 

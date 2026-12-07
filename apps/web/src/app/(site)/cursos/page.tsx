@@ -11,7 +11,8 @@ import {
 } from "@/components/icons";
 import { AmbientVideo } from "@/components/site/ambient-video";
 import { CatalogBrowser } from "@/components/site/catalog-browser";
-import { isFormat, weekSchedule } from "@/lib/institution";
+import { hasFormat } from "@/lib/brand";
+import { defaultFormat, isFormat, weekSchedule } from "@/lib/institution";
 import { getSite } from "@/lib/site";
 import type { Format, SiteContent } from "@/lib/types";
 
@@ -33,7 +34,10 @@ const METADATA: Record<Format, Metadata> = {
 
 export async function generateMetadata({ searchParams }: PageProps<"/cursos">): Promise<Metadata> {
   const { modalidad } = await searchParams;
-  const modality = typeof modalidad === "string" && isFormat(modalidad) ? modalidad : "presencial";
+  const modality =
+    typeof modalidad === "string" && isFormat(modalidad) && hasFormat(modalidad)
+      ? modalidad
+      : defaultFormat;
   return { ...METADATA[modality], alternates: { canonical: `/cursos?modalidad=${modality}` } };
 }
 
@@ -137,13 +141,13 @@ function CatalogBanner({ modality, content }: { modality: Format; content: SiteC
       <div className={`catalog-banner-inner${digital ? "" : " catalog-banner-inner-liceo"}`}>
         {digital ? (
           <span className="format-lockup catalog-lockup">
-            <span className="format-sigil" aria-hidden="true">
-              <img src="/red-cima-mark.svg" alt="" width={192} height={192} />
-            </span>
-            <span className="format-word">
-              <span className="format-red">RED</span>
-              <span className="format-name">CIMA</span>
-            </span>
+            <img
+              className="format-logo"
+              src="/red-cima-logo-inverse.png"
+              alt="Red Cima"
+              width={491}
+              height={192}
+            />
           </span>
         ) : (
           <span className="catalog-banner-logo">
@@ -175,7 +179,9 @@ function CatalogBanner({ modality, content }: { modality: Format; content: SiteC
 
 export default async function CatalogPage({ searchParams }: PageProps<"/cursos">) {
   const { modalidad } = await searchParams;
-  if (typeof modalidad !== "string" || !isFormat(modalidad)) redirect("/#catalogo");
+  if (typeof modalidad !== "string" || !isFormat(modalidad) || !hasFormat(modalidad)) {
+    redirect("/#catalogo");
+  }
   const { content, courses } = await getSite();
 
   return (

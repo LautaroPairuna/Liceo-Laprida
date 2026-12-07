@@ -44,7 +44,11 @@ function stop(exitCode) {
 process.on("SIGTERM", () => stop(0));
 process.on("SIGINT", () => stop(0));
 
-run("api", ["--max-old-space-size=256", "dist/main.js"], apiDir, { PORT: apiPort });
+run("api", ["--max-old-space-size=256", "dist/main.js"], apiDir, {
+  PORT: apiPort,
+  WEB_INTERNAL_URL:
+    process.env.WEB_INTERNAL_URL ?? `http://127.0.0.1:${process.env.PORT ?? "3000"}`,
+});
 run("web", ["--max-old-space-size=384", "apps/web/.next/standalone/apps/web/server.js"], root, {
   PORT: process.env.PORT ?? "3000",
   HOSTNAME: "0.0.0.0",

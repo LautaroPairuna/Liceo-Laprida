@@ -1,3 +1,4 @@
+import { hasFormat, siteBrand } from "./brand";
 import type { Category, Contact, Course, Format, Hours } from "./types";
 
 export const coords = { lat: -31.541431, lng: -68.524687 };
@@ -29,6 +30,11 @@ export const modalities: Modality[] = [
 ];
 
 export const modalityById = new Map(modalities.map((modality) => [modality.id, modality]));
+
+/** The formats this deploy's brand offers on the public site. */
+export const siteModalities = modalities.filter((modality) => hasFormat(modality.id));
+
+export const defaultFormat: Format = siteBrand.formats[0];
 
 export function isFormat(value: string | null | undefined): value is Format {
   return modalityById.has(value as Format);

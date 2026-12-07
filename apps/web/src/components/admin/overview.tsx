@@ -155,7 +155,7 @@ export function Overview() {
         <article className="house house-red">
           <header className="house-head">
             <span className="house-sigil" aria-hidden="true">
-              <img src="/red-cima-mark.svg" alt="" width={192} height={192} />
+              <img src="/red-cima-mark.png" alt="" width={192} height={192} />
             </span>
             <div>
               <p className="house-kicker">Formatos digitales</p>

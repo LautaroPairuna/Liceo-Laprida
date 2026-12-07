@@ -9,6 +9,13 @@ import {
   useState,
 } from "react";
 import { adminApi } from "@/lib/admin-api";
+import {
+  type BrandId,
+  brandSections,
+  type EditableBrand,
+  editableBrands,
+  siteBrand,
+} from "@/lib/brand";
 import type { ContentKey, Course, Format, SiteContent } from "@/lib/types";
 import { Field, ImageField } from "./fields";
 import { LoadState, SITE_KEY, useSiteData } from "./use-admin-data";
@@ -775,20 +782,35 @@ type FormProps<K extends ContentKey> = {
   initial: SiteContent[K];
   courses: Course[];
   preview: string;
+  brand: BrandId;
 };
 
-function ContentForm<K extends ContentKey>({ section, initial, courses, preview }: FormProps<K>) {
+/** Saves show here at once; the other deploy picks them up when its 5-minute cache expires. */
+function savedNotice(brand: BrandId) {
+  if (siteBrand.id === "all") return "Guardado. Ya se ve en la web.";
+  if (brand === siteBrand.id) return "Guardado. Ya se ve en este sitio.";
+  if (brand === "all") return "Guardado. Ya se ve en este sitio; en el otro, en hasta 5 minutos.";
+  return "Guardado. En ese sitio se ve en hasta 5 minutos.";
+}
+
+function ContentForm<K extends ContentKey>({
+  section,
+  initial,
+  courses,
+  preview,
+  brand,
+}: FormProps<K>) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState(() => structuredClone(initial));
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const refresh = () => queryClient.invalidateQueries({ queryKey: SITE_KEY });
   const save = useMutation({
-    mutationFn: (value: SiteContent[K]) => adminApi.saveContent(section, value),
+    mutationFn: (value: SiteContent[K]) => adminApi.saveContent(section, value, brand),
     onSuccess: refresh,
   });
   const restore = useMutation({
-    mutationFn: () => adminApi.restoreContent(section),
+    mutationFn: () => adminApi.restoreContent(section, brand),
     onSuccess: refresh,
   });
   const Fields = FIELDS[section] as (props: FieldsProps<K>) => ReactNode;
@@ -804,7 +826,7 @@ function ContentForm<K extends ContentKey>({ section, initial, courses, preview 
     try {
       await save.mutateAsync(normalize(section, draft));
       setError("");
-      setNotice("Guardado. Ya se ve en la web.");
+      setNotice(savedNotice(brand));
     } catch (saveError) {
       setError((saveError as Error).message);
     }
@@ -859,15 +881,23 @@ function ContentForm<K extends ContentKey>({ section, initial, courses, preview 
 }
 
 export function ContentEditor() {
-  const site = useSiteData();
+  const [editing, setEditing] = useState<EditableBrand>(
+    siteBrand.id === "all" ? "laprida" : siteBrand.id,
+  );
+  const site = useSiteData(editing);
   const [section, setSection] = useState<ContentKey>("hero");
   if (!site.data) return <LoadState error={site.error} />;
   const current = SECTIONS.find((item) => item.id === section) ?? SECTIONS[0];
+  const perSite = brandSections.includes(section);
+  const brand: BrandId = perSite ? editing : "all";
 
   return (
     <>
       <h1>Contenido</h1>
-      <p className="page-lead">Textos y fotos de la web. Lo que guardás se publica para todos.</p>
+      <p className="page-lead">
+        Textos y fotos de la web. Portada, Aprender haciendo, La institución, Reseñas, Ofertas, Sede
+        y contacto y Marca son propias de cada sitio; el resto es igual en los dos.
+      </p>
       <div className="content-desk">
         <nav className="section-nav" aria-label="Partes de la web">
           {SECTIONS.map((item) => (
@@ -882,13 +912,33 @@ export function ContentEditor() {
             </button>
           ))}
         </nav>
-        <ContentForm
-          key={section}
-          section={section}
-          initial={site.data.content[section]}
-          courses={site.data.courses}
-          preview={current.href}
-        />
+        <div>
+          {perSite ? (
+            <div className="chip-row" role="group" aria-label="Sitio que estás editando">
+              {editableBrands.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={item.id === editing ? "chip is-active" : "chip"}
+                  aria-pressed={item.id === editing}
+                  onClick={() => setEditing(item.id)}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="page-lead">Esta sección es igual en los dos sitios.</p>
+          )}
+          <ContentForm
+            key={`${section}-${brand}`}
+            section={section}
+            initial={site.data.content[section]}
+            courses={site.data.courses}
+            preview={current.href}
+            brand={brand}
+          />
+        </div>
       </div>
     </>
   );

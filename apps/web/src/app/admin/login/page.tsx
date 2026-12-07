@@ -8,5 +8,5 @@ export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
   if (await getAdminSession()) redirect("/admin");
-  return <LoginForm />;
+  return <LoginForm quickAccess={Boolean(process.env.ADMIN_TEMP_PASSWORD)} />;
 }

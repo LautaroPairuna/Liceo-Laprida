@@ -1,7 +1,18 @@
-import { Body, Controller, Delete, HttpCode, Param, Post, Put, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { z } from "zod";
 import { AdminGuard } from "../auth/admin.guard.js";
 import type { Prisma } from "../generated/prisma/client.js";
+import { parseBrand } from "./brand-content.js";
 import { type CourseInput, courseInputSchema } from "./courses.js";
 import { SiteService } from "./site.service.js";
 
@@ -18,16 +29,18 @@ export class AdminSiteController {
   updateContent(
     @Param("key") key: string,
     @Body({ schema: contentValueSchema }) body: z.infer<typeof contentValueSchema>,
+    @Query("marca") marca?: string,
   ) {
     return this.site.updateContent(
       this.site.assertContentKey(key),
       body.value as Prisma.InputJsonValue,
+      parseBrand(marca),
     );
   }
 
   @Post("content/:key/restore")
-  restoreContent(@Param("key") key: string) {
-    return this.site.restoreContent(this.site.assertContentKey(key));
+  restoreContent(@Param("key") key: string, @Query("marca") marca?: string) {
+    return this.site.restoreContent(this.site.assertContentKey(key), parseBrand(marca));
   }
 
   @Post("courses")

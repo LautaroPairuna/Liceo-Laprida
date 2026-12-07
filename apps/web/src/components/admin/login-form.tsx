@@ -6,7 +6,10 @@ import { type FormEvent, useId, useState } from "react";
 import { authClient } from "@/lib/admin-api";
 import { BrandMark } from "../brand-mark";
 
-export function LoginForm() {
+type SignInError = { status: number } | null;
+
+/** With quickAccess, the panel opens with the temporary ADMIN_TEMP_PASSWORD alone. */
+export function LoginForm({ quickAccess = false }: { quickAccess?: boolean }) {
   const titleId = useId();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -15,17 +18,22 @@ export function LoginForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const password = String(form.get("password"));
     setSending(true);
     setError("");
-    const { error: signInError } = await authClient.signIn.email({
-      email: String(form.get("email")),
-      password: String(form.get("password")),
-    });
+    const { error: signInError }: { error: SignInError } = quickAccess
+      ? await authClient.$fetch("/sign-in/temp-password", {
+          method: "POST",
+          body: { password },
+        })
+      : await authClient.signIn.email({ email: String(form.get("email")), password });
     if (signInError) {
       setError(
         signInError.status === 429
           ? "Demasiados intentos. Esperá un minuto."
-          : "El correo o la contraseña no coinciden.",
+          : quickAccess
+            ? "La contraseña no coincide."
+            : "El correo o la contraseña no coinciden.",
       );
       setSending(false);
       return;
@@ -40,12 +48,18 @@ export function LoginForm() {
         <div className="admin-lock-head">
           <BrandMark />
           <h1 id={titleId}>Administración</h1>
-          <p>Ingresá con tu cuenta para gestionar el sitio.</p>
+          <p>
+            {quickAccess
+              ? "Ingresá la contraseña de acceso para gestionar el sitio."
+              : "Ingresá con tu cuenta para gestionar el sitio."}
+          </p>
         </div>
-        <label>
-          Correo
-          <input type="email" name="email" autoComplete="username" required />
-        </label>
+        {quickAccess ? null : (
+          <label>
+            Correo
+            <input type="email" name="email" autoComplete="username" required />
+          </label>
+        )}
         <label>
           Contraseña
           <input

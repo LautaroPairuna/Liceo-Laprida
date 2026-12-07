@@ -7,8 +7,8 @@ import {
   accentStyle,
   courseFormats,
   intakes,
-  modalities,
   modalityById,
+  siteModalities,
 } from "@/lib/institution";
 import type { Category, Course, Format } from "@/lib/types";
 import { CatalogRow } from "./catalog-row";
@@ -19,7 +19,7 @@ export function CatalogBrowser({ modality, courses, categories }: Props) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const activeModality = modalityById.get(modality) ?? modalities[0];
+  const activeModality = modalityById.get(modality) ?? siteModalities[0];
   const categoryById = new Map(categories.map((category) => [category.id, category]));
   const requestedArea = params.get("area") || "all";
   const query = params.get("q") || "";
@@ -147,7 +147,7 @@ export function CatalogBrowser({ modality, courses, categories }: Props) {
               value={modality}
               onChange={(event) => setModality(event.target.value as Format)}
             >
-              {modalities.map((item) => (
+              {siteModalities.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
                 </option>

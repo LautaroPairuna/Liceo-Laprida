@@ -2,6 +2,7 @@
 
 import { createAuthClient } from "better-auth/react";
 import { refreshPublicSite } from "@/app/admin/actions";
+import { type BrandId, brandQuery } from "./brand";
 import type { ContentKey, Course, Enrollment, Site, SiteContent } from "./types";
 
 export const authClient = createAuthClient();
@@ -47,12 +48,26 @@ export type EnrollmentDraft = Omit<
   | "updatedAt"
 > & { id?: string; expectedUpdatedAt?: string };
 
+/** The newest enrollments (the API caps the list) plus the total stored. */
+const enrollmentList = () =>
+  request<{ items: Enrollment[]; total: number }>("/api/admin/enrollments");
+
 export const adminApi = {
-  site: () => request<Site>("/api/site"),
-  saveContent: <K extends ContentKey>(key: K, value: SiteContent[K]) =>
-    publish(request<SiteContent[K]>(`/api/admin/content/${key}`, json("PUT", { value }))),
-  restoreContent: <K extends ContentKey>(key: K) =>
-    publish(request<SiteContent[K]>(`/api/admin/content/${key}/restore`, json("POST"))),
+  site: (brand: BrandId = "all") => request<Site>(`/api/site${brandQuery(brand)}`),
+  saveContent: <K extends ContentKey>(key: K, value: SiteContent[K], brand: BrandId = "all") =>
+    publish(
+      request<SiteContent[K]>(
+        `/api/admin/content/${key}${brandQuery(brand)}`,
+        json("PUT", { value }),
+      ),
+    ),
+  restoreContent: <K extends ContentKey>(key: K, brand: BrandId = "all") =>
+    publish(
+      request<SiteContent[K]>(
+        `/api/admin/content/${key}/restore${brandQuery(brand)}`,
+        json("POST"),
+      ),
+    ),
   saveCourse: ({ id, ...draft }: CourseDraft) =>
     publish(
       id
@@ -61,7 +76,7 @@ export const adminApi = {
     ),
   removeCourse: (id: string) => publish(request<void>(`/api/admin/courses/${id}`, json("DELETE"))),
   restoreCourses: () => publish(request<Course[]>("/api/admin/courses/restore", json("POST"))),
-  enrollments: () => request<Enrollment[]>("/api/admin/enrollments"),
+  enrollmentList,
   saveEnrollment: ({ id, ...draft }: EnrollmentDraft) =>
     id
       ? request<Enrollment>(`/api/admin/enrollments/${id}`, json("PUT", draft))

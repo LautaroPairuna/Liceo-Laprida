@@ -11,6 +11,6 @@ const LiceoMap = dynamic(() => import("./liceo-map"), {
   ),
 });
 
-export function LiceoMapLoader(props: { name: string; address: string }) {
+export function LiceoMapLoader(props: { name: string; address: string; avoid?: string }) {
   return <LiceoMap {...props} />;
 }

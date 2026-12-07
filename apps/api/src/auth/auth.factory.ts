@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { env } from "../config/env.js";
 import type { PrismaClient } from "../generated/prisma/client.js";
+import { tempPasswordSignIn } from "./temp-password.js";
 
 export function createAuth(prisma: PrismaClient) {
   return betterAuth({
@@ -15,6 +16,7 @@ export function createAuth(prisma: PrismaClient) {
       disableSignUp: true,
       minPasswordLength: 10,
     },
+    plugins: [tempPasswordSignIn(env.ADMIN_TEMP_PASSWORD)],
     rateLimit: { enabled: true },
     advanced: {
       ipAddress: { ipAddressHeaders: ["x-forwarded-for"], trustedProxies: env.TRUSTED_PROXIES },

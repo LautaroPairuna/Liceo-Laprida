@@ -45,3 +45,23 @@ describe("EnrollmentsService.update", () => {
     expect(data).not.toHaveProperty("expectedUpdatedAt");
   });
 });
+
+describe("EnrollmentsService.list", () => {
+  it("returns the listed rows together with the total of all rows", async () => {
+    const prisma = {
+      enrollment: {
+        findMany: vi.fn().mockResolvedValue([{ ...current, createdAt: new Date(), name: "Ana" }]),
+        count: vi.fn().mockResolvedValue(5321),
+      },
+    };
+    const service = new EnrollmentsService(prisma as unknown as PrismaService);
+
+    const result = await service.list();
+
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].name).toBe("Ana");
+    expect(result.total).toBe(5321);
+    expect(prisma.enrollment.findMany.mock.calls[0][0].take).toBe(5000);
+    expect(prisma.enrollment.count).toHaveBeenCalledWith();
+  });
+});

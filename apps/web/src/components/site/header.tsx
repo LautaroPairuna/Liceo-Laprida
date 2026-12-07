@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { hasFormat, siteBrand } from "@/lib/brand";
 import { BrandMark } from "../brand-mark";
 import { IconWhatsApp } from "../icons";
 
@@ -10,7 +11,7 @@ const links = [
   { id: "inicio", label: "Inicio" },
   { id: "catalogo", label: "Cursos" },
   { id: "ofertas", label: "Ofertas" },
-  { id: "institucion", label: "La institución" },
+  ...(hasFormat("presencial") ? [{ id: "institucion", label: "La institución" }] : []),
   { id: "alumnos", label: "Reseñas" },
   { id: "contacto", label: "Contacto" },
 ];
@@ -69,7 +70,7 @@ export function Header({ whatsapp }: { whatsapp: string }) {
   return (
     <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
       <div className="header-inner">
-        <Link href="/" className="brand" aria-label="Red Cima, inicio">
+        <Link href="/" className="brand" aria-label={`${siteBrand.name}, inicio`}>
           <BrandMark />
         </Link>
 

@@ -19,7 +19,7 @@ import {
   statusLabel,
 } from "@/lib/labels";
 import type { Course, Enrollment, Format } from "@/lib/types";
-import { ENROLLMENTS_KEY, LoadState, useEnrollments, useSiteData } from "./use-admin-data";
+import { ENROLLMENTS_KEY, LoadState, useEnrollmentList, useSiteData } from "./use-admin-data";
 
 const SHIFTS = ["Mañana", "Tarde", "Noche", "Tarde y noche", "A confirmar", "A tu ritmo"];
 
@@ -314,7 +314,7 @@ const toDraft = (item: Enrollment): Draft => ({
 
 export function StudentsDesk() {
   const site = useSiteData();
-  const enrollmentsQuery = useEnrollments();
+  const enrollmentsQuery = useEnrollmentList();
   const queryClient = useQueryClient();
   const params = useSearchParams();
   const router = useRouter();
@@ -355,7 +355,7 @@ export function StudentsDesk() {
   }
 
   const courses = site.data.courses;
-  const enrollments = enrollmentsQuery.data;
+  const { items: enrollments, total } = enrollmentsQuery.data;
   const filters: Filters = {
     q: params.get("q") ?? "",
     casa: params.get("casa") ?? "",
@@ -455,6 +455,13 @@ export function StudentsDesk() {
       {remove.error || clearExamples.error ? (
         <p className="admin-banner" role="alert">
           {(remove.error ?? clearExamples.error)?.message}
+        </p>
+      ) : null}
+
+      {total > enrollments.length ? (
+        <p className="admin-banner" role="status">
+          Mostrando las {enrollments.length} inscripciones más recientes de {total}. Las más
+          antiguas no aparecen en esta pantalla ni en la exportación.
         </p>
       ) : null}
 

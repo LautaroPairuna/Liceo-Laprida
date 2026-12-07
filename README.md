@@ -18,6 +18,7 @@ npm install
 npm run db:migrate -w api        # aplica las migraciones
 npm run db:seed -w api           # carga contenido, cursos y fichas de ejemplo
 npm run admin:create -w api -- correo@dominio una-clave-larga "Nombre"
+npm run uploads:prune -w api        # lista las fotos huérfanas (>24 h); con -- --apply las borra
 npm run dev                      # API (:4000/api/health) y web (:3000) juntos
 # o por separado: npm run dev:api / npm run dev:web
 ```
@@ -34,9 +35,33 @@ MP_ACCESS_TOKEN=         # credencial de prueba de Mercado Pago
 MP_WEBHOOK_SECRET=       # clave secreta de webhooks de la app de Mercado Pago
 API_INTERNAL_URL=http://localhost:4000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_SITE_BRAND=  # laprida | cima | vacío = sitio combinado
+ADMIN_TEMP_PASSWORD=     # clave compartida temporal del panel; vacía = correo + contraseña
 ```
 
-Tests: `npm test -w api` (unitarios) y `npm run test:e2e -w api` (necesita Redis).
+Tests: `npm test -w api` (unitarios), `npm test -w web` (filtro por marca) y `npm run test:e2e -w api` (necesita Redis).
+
+## Dos sitios, un código
+
+El mismo código se despliega dos veces, una por marca, y cada servicio usa su propio `NEXT_PUBLIC_SITE_BRAND`:
+
+- `laprida`: solo los cursos y las áreas presenciales, la historia de la institución y la sede.
+- `cima`: solo los cursos y las áreas híbridos y virtuales, sin sede ni historia del liceo.
+
+Cada servicio corre su propia API y su propio panel (el panel muestra todo), con su `PUBLIC_SITE_URL` y `NEXT_PUBLIC_SITE_URL`: así el login y la vuelta de Mercado Pago apuntan al dominio correcto. Lo que comparten:
+
+- la misma `DATABASE_URL` y el mismo `REDIS_URL` (las dos APIs toman trabajos de las mismas colas);
+- las mismas `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET`, porque un pago iniciado en un sitio puede procesarlo la API del otro;
+- el mismo bind mount de fotos (misma carpeta del host en los dos servicios), o una foto subida desde un panel no se ve en el otro sitio;
+- un solo webhook de Mercado Pago, apuntando a cualquiera de los dos dominios: los dos escriben en la misma base.
+
+**Contenido por sitio.** En el panel, _Contenido_ tiene un selector de sitio para Portada, Aprender haciendo, Reseñas, Ofertas, Sede y contacto y Marca: cada sitio guarda su versión en `SiteContent` con la clave `laprida:<sección>` o `cima:<sección>`. Mientras un sitio no guardó la suya, muestra la fila compartida `<sección>` (el contenido de antes de separar), así que no hubo que migrar datos. La institución, las áreas y los textos del catálogo siguen siendo una sola versión; los cursos se reparten por modalidad. La API lo expone con `?marca=laprida|cima` en `GET /api/site` y en `PUT /api/admin/content/:key` (y su `/restore`).
+
+La web cachea el contenido 5 minutos. Un cambio guardado en el panel se ve al instante en el mismo sitio (la API avisa a su web con `REVALIDATE_SECRET`) y en el sitio de la otra marca en hasta 5 minutos. Un curso que se ofrece en varias modalidades aparece en cada sitio solo con las suyas. `NEXT_PUBLIC_SITE_BRAND` se resuelve en el build: cambiarla exige un rebuild.
+
+## Clave temporal del panel
+
+Con `ADMIN_TEMP_PASSWORD` cargada, `/admin/login` pide solo esa clave y abre sesión como la cuenta de administración más antigua. Las contraseñas guardadas no se tocan y la ruta tiene un límite de 5 intentos por minuto. Para volver al ingreso con correo y contraseña, vaciar la variable y reiniciar.
 
 ## Deploy en Dokploy
 
@@ -61,6 +86,9 @@ En el VPS no hay `.env`: todo va en la pestaña Environment del servicio.
 | `UPLOADS_DIR`                          | igual al Mount Path del bind mount                                        |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | credenciales de producción de Mercado Pago                                |
 | `NODE_ENV`                             | `production`                                                              |
+| `NEXT_PUBLIC_SITE_BRAND`               | `laprida` o `cima` según el servicio (build de la web; la API también la lee) |
+| `ADMIN_TEMP_PASSWORD`                  | clave temporal del panel; vacía en cuanto haya cuentas propias            |
+| `REVALIDATE_SECRET`                    | valor largo y aleatorio en hexadecimal (`openssl rand -hex 32`), igual para la web y la API del mismo contenedor; sin ella el sitio funciona y se actualiza en hasta 5 minutos |
 
 ## Primer deploy
 

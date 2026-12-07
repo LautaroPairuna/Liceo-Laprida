@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { hasFormat, siteBrand } from "@/lib/brand";
+import { defaultFormat } from "@/lib/institution";
 import type { SiteContent } from "@/lib/types";
 import { BrandMark } from "../brand-mark";
 
 export function Footer({ content }: { content: SiteContent }) {
   const { brand, categories, contact } = content;
+  const liceo = hasFormat("presencial");
 
   return (
     <footer className="site-footer">
@@ -16,28 +19,33 @@ export function Footer({ content }: { content: SiteContent }) {
           <h2>Explorar</h2>
           <Link href="/#catalogo">Cursos</Link>
           <Link href="/#ofertas">Ofertas</Link>
-          <Link href="/#institucion">La institución</Link>
+          {liceo ? <Link href="/#institucion">La institución</Link> : null}
           <Link href="/#alumnos">Reseñas</Link>
-          <Link href="/#contacto">Contacto y sede</Link>
+          <Link href="/#contacto">{liceo ? "Contacto y sede" : "Contacto"}</Link>
           <Link href="/inscripcion">Inscripción</Link>
         </nav>
         <nav aria-label="Áreas de formación">
           <h2>Áreas</h2>
           {categories.slice(0, 5).map((category) => (
-            <Link key={category.id} href={`/cursos?modalidad=presencial&area=${category.id}`}>
+            <Link
+              key={category.id}
+              href={`/cursos?modalidad=${category.modes?.[0] ?? defaultFormat}&area=${category.id}`}
+            >
               {category.name}
             </Link>
           ))}
-          <Link href="/cursos?modalidad=presencial">Ver todas las áreas</Link>
+          <Link href={`/cursos?modalidad=${defaultFormat}`}>Ver todas las áreas</Link>
         </nav>
         <div className="footer-contact">
-          <h2>Sede presencial</h2>
-          <p>
-            <strong className="footer-sede-name">{contact.legalName}</strong>
-            {contact.address}
-            <br />
-            {contact.postal} {contact.locality}
-          </p>
+          <h2>{liceo ? "Sede presencial" : "Contacto"}</h2>
+          {liceo ? (
+            <p>
+              <strong className="footer-sede-name">{contact.legalName}</strong>
+              {contact.address}
+              <br />
+              {contact.postal} {contact.locality}
+            </p>
+          ) : null}
           <a href={`tel:+${contact.phoneRaw}`}>{contact.phone}</a>
           <a href={contact.whatsapp} target="_blank" rel="noreferrer">
             WhatsApp
@@ -49,7 +57,7 @@ export function Footer({ content }: { content: SiteContent }) {
       </div>
       <div className="footer-bottom">
         <span>
-          © {new Date().getFullYear()} {brand.name}
+          © {new Date().getFullYear()} {siteBrand.id === "all" ? brand.name : siteBrand.name}
         </span>
         <span>Capacitación laboral con sede en San Juan</span>
         <Link href="/admin" className="footer-admin" aria-label="Administración" prefetch={false}>

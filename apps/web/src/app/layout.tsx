@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Archivo } from "next/font/google";
+import { siteBrand } from "@/lib/brand";
 import "../styles/site.css";
 
 const display = Alegreya_Sans({
@@ -17,13 +18,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Red Cima | Cursos y oficios en San Juan",
-  description:
-    "Red Cima. Formación práctica y cursos con salida laboral. Presencial en el Liceo Laprida, San Juan, y también híbrido y virtual.",
+  title: siteBrand.title,
+  description: siteBrand.description,
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/red-cima-mark.svg", type: "image/svg+xml" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
@@ -33,12 +32,10 @@ export const metadata: Metadata = {
   openGraph: {
     locale: "es_AR",
     type: "website",
-    siteName: "Red Cima",
-    images: [
-      { url: "/og-red-cima.png", width: 1200, height: 630, alt: "Red Cima. El que sabe sube" },
-    ],
+    siteName: siteBrand.name,
+    images: [siteBrand.ogImage],
   },
-  twitter: { card: "summary_large_image", images: ["/og-red-cima.png"] },
+  twitter: { card: "summary_large_image", images: [siteBrand.ogImage.url] },
 };
 
 export const viewport: Viewport = { themeColor: "#f7fafc" };

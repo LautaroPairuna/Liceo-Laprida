@@ -8,6 +8,7 @@ import {
 import { env } from "../config/env.js";
 import { PrismaService } from "../database/prisma.service.js";
 import { enrollmentCode } from "../enrollments/enrollments.js";
+import { brandOffers } from "../site/brand-content.js";
 import { discountFor, type OffersContent, priceFor } from "../site/pricing.js";
 import { SiteService } from "../site/site.service.js";
 import type { CheckoutInput } from "./checkout.js";
@@ -25,11 +26,14 @@ export class CheckoutService {
     if (!this.gateway.configured) {
       throw new ServiceUnavailableException("Los pagos todavía no están habilitados.");
     }
+    if (!brandOffers(env.SITE_BRAND, input.modality)) {
+      throw new BadRequestException("Esa modalidad no se ofrece en este sitio.");
+    }
     const course = await this.site.course(input.courseId);
     if (!course.formats.includes(input.modality)) {
       throw new BadRequestException("Ese curso no se ofrece en esa modalidad.");
     }
-    const content = await this.site.content();
+    const content = await this.site.content(env.SITE_BRAND);
     const price = priceFor(
       course,
       discountFor(course, content.offers as OffersContent, input.promo),

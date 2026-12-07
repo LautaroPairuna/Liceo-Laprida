@@ -2,7 +2,7 @@ import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { getSite } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const { content } = await getSite();
