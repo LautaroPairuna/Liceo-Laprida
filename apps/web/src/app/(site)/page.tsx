@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { IconArrow } from "@/components/icons";
+import {
+  IconArrow,
+  IconCheck,
+  IconClock,
+  IconLaptop,
+  IconPin,
+  IconWhatsApp,
+} from "@/components/icons";
 import { AmbientVideo } from "@/components/site/ambient-video";
 import {
   CatalogSection,
@@ -9,10 +16,14 @@ import {
   OffersSection,
   StudentsSection,
 } from "@/components/site/home-sections";
+import { accentSegments, stripAccent } from "@/lib/accent";
 import { hasFormat, siteBrand } from "@/lib/brand";
 import { defaultFormat, isFormat } from "@/lib/institution";
 import { getSite } from "@/lib/site";
 import { siteUrl } from "@/lib/site-url";
+
+/** Icon per hero note, by position; the third one depends on whether the site is in person. */
+const noteIcons = [IconCheck, IconClock, hasFormat("presencial") ? IconPin : IconLaptop];
 
 const CATALOG_KEYS = ["modalidad", "area", "q", "duracion", "inicio"];
 
@@ -76,19 +87,45 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
         <div className="hero-inner">
           <div className="hero-copy enter">
-            <h1>{hero.title}</h1>
+            <h1 aria-label={stripAccent(hero.title)}>
+              {accentSegments(hero.title).map((part, index) =>
+                part.accent ? (
+                  <em key={`${part.text}-${index}`} className="hero-accent">
+                    {part.text}
+                  </em>
+                ) : (
+                  part.text
+                ),
+              )}
+            </h1>
             <p className="hero-lead">{hero.lead}</p>
             <div className="hero-actions">
               <a href="#catalogo" className="btn btn-accent">
                 {hero.cta} <IconArrow />
               </a>
+              {contact.whatsapp ? (
+                <a
+                  href={contact.whatsapp}
+                  className="btn btn-hero-wa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <IconWhatsApp /> Escribinos
+                </a>
+              ) : null}
             </div>
           </div>
         </div>
         <ul className="hero-foot">
-          {(hero.notes ?? []).map((note, index) => (
-            <li key={`${note}-${index}`}>{note}</li>
-          ))}
+          {(hero.notes ?? []).map((note, index) => {
+            const NoteIcon = noteIcons[index] ?? IconCheck;
+            return (
+              <li key={`${note}-${index}`}>
+                <NoteIcon />
+                <span>{note}</span>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

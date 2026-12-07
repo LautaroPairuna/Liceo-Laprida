@@ -6,6 +6,18 @@ import type { SiteBrand } from "./brand-content.js";
  */
 export const brandDefaults: Record<SiteBrand, Record<string, unknown>> = {
   laprida: {
+    hero: {
+      title: "Aprendé un oficio. Empezá algo *propio*.",
+      lead: "Formación práctica, horarios flexibles y herramientas para salir a trabajar.",
+      cta: "Explorar cursos",
+      video: "/hero-inicio.mp4",
+      poster: "/hero-inicio-poster.webp",
+      notes: [
+        "Inscripciones abiertas",
+        "Turnos mañana, tarde y noche",
+        "Sede en San Juan Capital",
+      ],
+    },
     seo: {
       title: "Liceo Laprida | Cursos presenciales en San Juan",
       description:
@@ -50,6 +62,18 @@ export const brandDefaults: Record<SiteBrand, Record<string, unknown>> = {
     },
   },
   cima: {
+    hero: {
+      title: "Aprendé un oficio. Empezá algo *propio*.",
+      lead: "Formación práctica, horarios flexibles y herramientas para salir a trabajar.",
+      cta: "Explorar cursos",
+      video: "/hero-inicio.mp4",
+      poster: "/hero-inicio-poster.webp",
+      notes: [
+        "Inscripciones abiertas",
+        "Campus disponible las 24 h",
+        "Clases en vivo por Zoom",
+      ],
+    },
     seo: {
       title: "Red Cima | Cursos híbridos y virtuales",
       description: "Red Cima. Formación práctica con salida laboral, en cursos híbridos y virtuales.",

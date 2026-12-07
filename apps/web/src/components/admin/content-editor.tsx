@@ -106,7 +106,11 @@ function HeroFields({ draft, onChange }: FieldsProps<"hero">) {
     );
   return (
     <div className="fields">
-      <Field className="span" label="Título">
+      <Field
+        className="span"
+        label="Título"
+        hint="Poné entre asteriscos la palabra que querés destacar, por ejemplo *propio*."
+      >
         <input value={draft.title} onChange={(event) => set("title", event.target.value)} />
       </Field>
       <Field className="span" label="Texto">

@@ -7,8 +7,9 @@ import {
 } from "./brand-content.js";
 import { brandDefaults } from "./brand-defaults.js";
 
-const defaults = { hero: { title: "Default" }, categories: { title: "Historia" } };
-const keys = ["hero", "categories"] as const;
+// "contact" is per-brand but has no brand defaults, so rows and the seed decide.
+const defaults = { contact: { title: "Default" }, categories: { title: "Historia" } };
+const keys = ["contact", "categories"] as const;
 
 describe("contentStorageKey", () => {
   it("prefixes per-site sections with the brand", () => {
@@ -27,22 +28,22 @@ describe("contentStorageKey", () => {
 describe("resolveContent", () => {
   it("prefers the brand's own row, then the shared row, then the default", () => {
     const rows = [
-      { key: "hero", value: { title: "Compartido" } },
-      { key: "cima:hero", value: { title: "Solo Cima" } },
+      { key: "contact", value: { title: "Compartido" } },
+      { key: "cima:contact", value: { title: "Solo Cima" } },
     ];
 
-    expect(resolveContent(rows, keys, defaults, "cima").hero).toEqual({ title: "Solo Cima" });
-    expect(resolveContent(rows, keys, defaults, "laprida").hero).toEqual({ title: "Compartido" });
-    expect(resolveContent([], keys, defaults, "laprida").hero).toEqual({ title: "Default" });
+    expect(resolveContent(rows, keys, defaults, "cima").contact).toEqual({ title: "Solo Cima" });
+    expect(resolveContent(rows, keys, defaults, "laprida").contact).toEqual({ title: "Compartido" });
+    expect(resolveContent([], keys, defaults, "laprida").contact).toEqual({ title: "Default" });
   });
 
   it("returns the shared content when no brand is asked for", () => {
     const rows = [
-      { key: "hero", value: { title: "Compartido" } },
-      { key: "cima:hero", value: { title: "Solo Cima" } },
+      { key: "contact", value: { title: "Compartido" } },
+      { key: "cima:contact", value: { title: "Solo Cima" } },
     ];
 
-    expect(resolveContent(rows, keys, defaults, undefined).hero).toEqual({ title: "Compartido" });
+    expect(resolveContent(rows, keys, defaults, undefined).contact).toEqual({ title: "Compartido" });
   });
 
   it("ignores another brand's row for shared sections", () => {
@@ -142,5 +143,48 @@ describe("brandOffers", () => {
     expect(brandOffers("cima", "hibrido")).toBe(true);
     expect(brandOffers("cima", "presencial")).toBe(false);
     expect(brandOffers(undefined, "virtual")).toBe(true);
+  });
+});
+
+describe("resolveContent hero", () => {
+  const keys = ["hero"] as const;
+  const shared = [
+    {
+      key: "hero",
+      value: { notes: ["Turnos mañana, tarde y noche", "Modalidad presencial, híbrida y virtual"] },
+    },
+  ];
+
+  it("gives each brand its own hero notes when it has no row", () => {
+    const laprida = resolveContent(shared, keys, { hero: undefined }, "laprida").hero as {
+      title: string;
+      notes: string[];
+    };
+    const cima = resolveContent(shared, keys, { hero: undefined }, "cima").hero as {
+      title: string;
+      notes: string[];
+    };
+
+    expect(laprida.notes).toEqual([
+      "Inscripciones abiertas",
+      "Turnos mañana, tarde y noche",
+      "Sede en San Juan Capital",
+    ]);
+    expect(cima.notes).toEqual([
+      "Inscripciones abiertas",
+      "Campus disponible las 24 h",
+      "Clases en vivo por Zoom",
+    ]);
+    expect(laprida.title).toBe("Aprendé un oficio. Empezá algo *propio*.");
+    expect(cima.title).toBe("Aprendé un oficio. Empezá algo *propio*.");
+    expect(JSON.stringify(laprida)).not.toMatch(/h[ií]brid|virtual|cima/i);
+  });
+
+  it("lets a saved brand hero win", () => {
+    const rows = [...shared, { key: "cima:hero", value: { notes: ["Propia"] } }];
+
+    expect(resolveContent(rows, keys, { hero: undefined }, "cima").hero).toEqual({
+      notes: ["Propia"],
+    });
   });
 });

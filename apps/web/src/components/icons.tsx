@@ -45,6 +45,24 @@ export function IconClock() {
   );
 }
 
+export function IconCheck() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M8.5 12.2l2.5 2.5 4.5-5" />
+    </svg>
+  );
+}
+
+export function IconLaptop() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="5" y="5" width="14" height="10" rx="1.6" />
+      <path d="M3 19h18" />
+    </svg>
+  );
+}
+
 const STAR_PATH =
   "M12 3.6l2.35 5.05 5.55.68-4.12 3.86 1.12 5.5L12 16.2 7.1 18.69l1.12-5.5L4.1 9.33l5.55-.68L12 3.6z";
 const STAR_MIN_X = 4.05;

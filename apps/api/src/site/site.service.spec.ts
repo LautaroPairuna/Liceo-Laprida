@@ -80,12 +80,12 @@ describe("SiteService cache", () => {
   it("still resolves content per brand from the same cached rows", async () => {
     const { prisma, service } = setup();
     prisma.siteContent.findMany.mockResolvedValue([
-      { key: "hero", value: "shared" },
-      { key: "cima:hero", value: "cima" },
+      { key: "contact", value: "shared" },
+      { key: "cima:contact", value: "cima" },
     ]);
 
-    expect((await service.content("cima")).hero).toBe("cima");
-    expect((await service.content("laprida")).hero).toBe("shared");
+    expect((await service.content("cima")).contact).toBe("cima");
+    expect((await service.content("laprida")).contact).toBe("shared");
     expect(prisma.siteContent.findMany).toHaveBeenCalledTimes(1);
   });
 
@@ -179,11 +179,11 @@ describe("SiteService restoreContent", () => {
 
   it("falls back to the seed when the brand has no default for the key", async () => {
     const { prisma, service } = setup();
-    await service.restoreContent("hero", "laprida");
+    await service.restoreContent("contact", "laprida");
 
     const call = stored(prisma);
-    expect(call.where.key).toBe("laprida:hero");
-    expect(call.create.value).toEqual(seedData().content.hero);
+    expect(call.where.key).toBe("laprida:contact");
+    expect(call.create.value).toEqual(seedData().content.contact);
   });
 
   it("restores the seed story under the plain key without a brand", async () => {
