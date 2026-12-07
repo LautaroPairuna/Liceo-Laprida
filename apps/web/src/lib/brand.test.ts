@@ -25,6 +25,15 @@ const site = {
 
 const ids = (items: { id: string }[]) => items.map((item) => item.id);
 
+describe("resolveBrand icons", () => {
+  it("maps each brand to its icon folder, the combined site using Red Cima", () => {
+    assert.equal(resolveBrand("laprida").icons, "laprida");
+    assert.equal(resolveBrand("cima").icons, "cima");
+    assert.equal(resolveBrand(undefined).icons, "cima");
+    assert.equal(resolveBrand("all").icons, "cima");
+  });
+});
+
 describe("resolveBrand", () => {
   it("maps SITE_BRAND values to each brand's formats", () => {
     assert.deepEqual(resolveBrand("laprida").formats, ["presencial"]);

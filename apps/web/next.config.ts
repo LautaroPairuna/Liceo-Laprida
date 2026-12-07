@@ -7,6 +7,8 @@ loadEnvConfig(resolve(dirname(fileURLToPath(import.meta.url)), "../.."));
 
 const apiUrl = process.env.API_INTERNAL_URL ?? "http://localhost:4000";
 
+const iconBrand = process.env.NEXT_PUBLIC_SITE_BRAND === "laprida" ? "laprida" : "cima";
+
 const isDev = process.env.NODE_ENV === "development";
 
 // Images allow any https host because the admin can paste photo URLs from anywhere.
@@ -49,7 +51,11 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+    return [
+      { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
+      // Clients that ask for /favicon.ico directly get this deploy's brand icon (see Brand.icons).
+      { source: "/favicon.ico", destination: `/icons/${iconBrand}/favicon.ico` },
+    ];
   },
 };
 

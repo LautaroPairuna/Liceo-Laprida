@@ -19,6 +19,7 @@ export const CONTENT_KEYS = [
   "categories",
   "catalogCopy",
   "brand",
+  "seo",
 ] as const;
 export type ContentKey = (typeof CONTENT_KEYS)[number];
 

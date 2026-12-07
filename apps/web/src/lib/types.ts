@@ -128,6 +128,8 @@ export type SiteContent = {
   categories: Category[];
   catalogCopy: CatalogCopy;
   brand: { name: string; short: string; tagline: string };
+  /** Root meta title and description (what Google shows); may be absent on the combined site. */
+  seo: { title: string; description: string };
 };
 
 export type ContentKey = keyof SiteContent;

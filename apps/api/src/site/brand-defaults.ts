@@ -6,6 +6,11 @@ import type { SiteBrand } from "./brand-content.js";
  */
 export const brandDefaults: Record<SiteBrand, Record<string, unknown>> = {
   laprida: {
+    seo: {
+      title: "Liceo Laprida | Cursos presenciales en San Juan",
+      description:
+        "Liceo Profesional Laprida. Cursos presenciales con salida laboral en San Juan Capital.",
+    },
     brand: {
       name: "Liceo Laprida",
       short: "LL",
@@ -44,5 +49,10 @@ export const brandDefaults: Record<SiteBrand, Record<string, unknown>> = {
       facadeAlt: "Fachada del Liceo Profesional Laprida",
     },
   },
-  cima: {},
+  cima: {
+    seo: {
+      title: "Red Cima | Cursos híbridos y virtuales",
+      description: "Red Cima. Formación práctica con salida laboral, en cursos híbridos y virtuales.",
+    },
+  },
 };

@@ -14,6 +14,8 @@ export type Brand = {
   title: string;
   description: string;
   logo: string;
+  /** Folder under /icons holding this brand's favicons; the combined site uses Red Cima's. */
+  icons: "laprida" | "cima";
   ogImage: { url: string; alt: string; width?: number; height?: number };
 };
 
@@ -26,6 +28,7 @@ const brands: Record<BrandId, Brand> = {
     description:
       "Liceo Profesional Laprida. Cursos presenciales con salida laboral en San Juan Capital.",
     logo: "/logo.png",
+    icons: "laprida",
     ogImage: { url: "/logo.png", alt: "Liceo Profesional Laprida" },
   },
   cima: {
@@ -35,6 +38,7 @@ const brands: Record<BrandId, Brand> = {
     title: "Red Cima | Cursos híbridos y virtuales",
     description: "Red Cima. Formación práctica con salida laboral, en cursos híbridos y virtuales.",
     logo: "/red-cima-logo.png",
+    icons: "cima",
     ogImage: {
       url: "/og-red-cima.png",
       alt: "Red Cima. El que sabe sube",
@@ -50,6 +54,7 @@ const brands: Record<BrandId, Brand> = {
     description:
       "Red Cima. Formación práctica y cursos con salida laboral. Presencial en el Liceo Laprida, San Juan, y también híbrido y virtual.",
     logo: "/red-cima-logo.png",
+    icons: "cima",
     ogImage: {
       url: "/og-red-cima.png",
       alt: "Red Cima. El que sabe sube",
@@ -71,7 +76,16 @@ export const editableBrands: { id: EditableBrand; name: string }[] = [
   { id: "laprida", name: brands.laprida.name },
   { id: "cima", name: brands.cima.name },
 ];
-export const brandSections = ["hero", "learning", "reviews", "offers", "contact", "brand", "story"];
+export const brandSections = [
+  "hero",
+  "learning",
+  "reviews",
+  "offers",
+  "contact",
+  "brand",
+  "story",
+  "seo",
+];
 
 /** Query string that asks the API for one site's content; empty for the combined site. */
 export const brandQuery = (brand: BrandId) => (brand === "all" ? "" : `?marca=${brand}`);

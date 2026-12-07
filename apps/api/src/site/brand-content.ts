@@ -29,6 +29,7 @@ export const BRAND_KEYS = [
   "contact",
   "brand",
   "story",
+  "seo",
 ] as const;
 
 export function contentStorageKey(key: string, brand: SiteBrand | undefined) {

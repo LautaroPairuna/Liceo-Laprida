@@ -89,6 +89,34 @@ describe("resolveContent brand defaults", () => {
   });
 });
 
+describe("resolveContent seo", () => {
+  const keys = ["seo"] as const;
+
+  it("returns each brand's own Google texts by default", () => {
+    expect(resolveContent([], keys, { seo: undefined }, "laprida").seo).toEqual({
+      title: "Liceo Laprida | Cursos presenciales en San Juan",
+      description:
+        "Liceo Profesional Laprida. Cursos presenciales con salida laboral en San Juan Capital.",
+    });
+    expect(resolveContent([], keys, { seo: undefined }, "cima").seo).toEqual({
+      title: "Red Cima | Cursos híbridos y virtuales",
+      description: "Red Cima. Formación práctica con salida laboral, en cursos híbridos y virtuales.",
+    });
+  });
+
+  it("lets a saved brand row win", () => {
+    const rows = [{ key: "cima:seo", value: { title: "Mío", description: "Propio" } }];
+    expect(resolveContent(rows, keys, { seo: undefined }, "cima").seo).toEqual({
+      title: "Mío",
+      description: "Propio",
+    });
+  });
+
+  it("stores seo per brand", () => {
+    expect(contentStorageKey("seo", "laprida")).toBe("laprida:seo");
+  });
+});
+
 describe("parseBrand", () => {
   it("accepts the two brands and an absent value", () => {
     expect(parseBrand("laprida")).toBe("laprida");

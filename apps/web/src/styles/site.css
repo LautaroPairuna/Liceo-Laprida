@@ -323,39 +323,21 @@ p {
   align-items: center;
   gap: 10px;
 }
-.brand-sigil {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: 12px;
-  background: var(--navy);
-  color: var(--maize);
-  font-family: var(--display);
-  font-size: 1.45rem;
-  font-weight: 800;
-  line-height: 1;
+.brand-logo-laprida {
+  display: block;
+  width: auto;
+  height: 64px;
 }
-.brand-word {
-  display: flex;
-  flex-direction: column;
-  line-height: 0.88;
+/* The artwork has a white background, so on the dark footer it sits on a white tile. */
+.brand-lockup-footer.brand-lockup-laprida {
+  width: fit-content;
+  justify-self: start;
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: white;
 }
-.brand-red {
-  color: var(--blue);
-  font-family: var(--display);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-}
-.brand-laprida {
-  color: var(--navy);
-  font-family: var(--display);
-  font-size: 1.22rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
+.brand-lockup-footer .brand-logo-laprida {
+  height: 84px;
 }
 .brand-logo {
   display: block;
@@ -364,17 +346,6 @@ p {
 }
 .brand-lockup-footer .brand-logo {
   height: 52px;
-}
-.brand-lockup-footer .brand-sigil {
-  width: 48px;
-  height: 48px;
-}
-.brand-lockup-footer .brand-red {
-  color: var(--maize);
-}
-.brand-lockup-footer .brand-laprida {
-  color: white;
-  font-size: 1.55rem;
 }
 .main-nav {
   display: flex;
@@ -3744,16 +3715,11 @@ p {
   .brand-lockup-footer .brand-logo {
     height: 44px;
   }
-  .brand-sigil {
-    width: 38px;
-    height: 38px;
-    font-size: 1.25rem;
+  .brand-logo-laprida {
+    height: 56px;
   }
-  .brand-laprida {
-    font-size: 1.05rem;
-  }
-  .brand-red {
-    font-size: 0.64rem;
+  .brand-lockup-footer .brand-logo-laprida {
+    height: 72px;
   }
   .menu-toggle {
     display: block;
@@ -3991,18 +3957,11 @@ p {
   .brand-lockup-footer .brand-logo {
     height: 40px;
   }
-  .brand-sigil {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    font-size: 1.1rem;
+  .brand-logo-laprida {
+    height: 48px;
   }
-  .brand-red {
-    font-size: 0.58rem;
-    letter-spacing: 0.14em;
-  }
-  .brand-laprida {
-    font-size: 0.92rem;
+  .brand-lockup-footer .brand-logo-laprida {
+    height: 64px;
   }
   .header-inner {
     width: calc(100% - 24px);
@@ -4329,18 +4288,6 @@ p {
 }
 .card-body > p {
   font-size: 1.02rem;
-}
-
-/* Red Cima mark: the artwork has transparent whites, so it always sits on a light tile. */
-.brand-sigil {
-  overflow: hidden;
-  background: white;
-  box-shadow: inset 0 0 0 1px rgba(6, 31, 59, 0.12);
-}
-.brand-sigil img {
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
 }
 
 /* Pause control for the auto-scrolling carousels (WCAG 2.2.2) */

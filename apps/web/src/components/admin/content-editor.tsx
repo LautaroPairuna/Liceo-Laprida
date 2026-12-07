@@ -30,6 +30,7 @@ const SECTIONS: { id: ContentKey; label: string; href: string }[] = [
   { id: "categories", label: "Áreas", href: "/cursos?modalidad=presencial" },
   { id: "catalogCopy", label: "Textos del catálogo", href: "/cursos?modalidad=presencial" },
   { id: "brand", label: "Marca", href: "/" },
+  { id: "seo", label: "Google", href: "/" },
 ];
 
 const MODES: { id: Format; label: string }[] = [
@@ -72,6 +73,10 @@ function validate<K extends ContentKey>(section: K, value: SiteContent[K]) {
   }
   if (section === "brand" && blank((v as SiteContent["brand"]).tagline))
     return "La marca necesita una frase.";
+  if (section === "seo" && blank((v as SiteContent["seo"]).title))
+    return "El título para Google no puede quedar vacío.";
+  if (section === "seo" && blank((v as SiteContent["seo"]).description))
+    return "La descripción para Google no puede quedar vacía.";
   return "";
 }
 
@@ -765,6 +770,39 @@ function BrandFields({ draft, onChange }: FieldsProps<"brand">) {
   );
 }
 
+const SEO_TITLE_MAX = 60;
+const SEO_DESCRIPTION_MAX = 155;
+
+/** Over-length is only a warning: the count turns up in the hint, saving stays allowed. */
+function SeoFields({ draft, onChange }: FieldsProps<"seo">) {
+  const title = draft.title ?? "";
+  const description = draft.description ?? "";
+  return (
+    <div className="fields">
+      <Field
+        className="span"
+        label="Título en Google"
+        hint={`Hasta ${SEO_TITLE_MAX} caracteres; lo que pasa de ahí Google lo corta. Llevás ${title.length}/${SEO_TITLE_MAX}.`}
+      >
+        <input
+          value={title}
+          onChange={(event) => onChange({ ...draft, title: event.target.value })}
+        />
+      </Field>
+      <Field
+        className="span"
+        label="Descripción en Google"
+        hint={`Hasta ${SEO_DESCRIPTION_MAX} caracteres. Llevás ${description.length}/${SEO_DESCRIPTION_MAX}.`}
+      >
+        <textarea
+          value={description}
+          onChange={(event) => onChange({ ...draft, description: event.target.value })}
+        />
+      </Field>
+    </div>
+  );
+}
+
 const FIELDS: { [K in ContentKey]: (props: FieldsProps<K>) => ReactNode } = {
   hero: HeroFields,
   learning: LearningFields,
@@ -775,6 +813,7 @@ const FIELDS: { [K in ContentKey]: (props: FieldsProps<K>) => ReactNode } = {
   categories: CategoriesFields,
   catalogCopy: CatalogCopyFields,
   brand: BrandFields,
+  seo: SeoFields,
 };
 
 type FormProps<K extends ContentKey> = {

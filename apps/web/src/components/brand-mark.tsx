@@ -16,14 +16,14 @@ export function BrandMark({ variant = "header" }: { variant?: "header" | "footer
   }
 
   return (
-    <span className={`brand-lockup brand-lockup-${variant}`}>
-      <span className="brand-sigil" aria-hidden="true">
-        <img src="/logo.png" alt="" />
-      </span>
-      <span className="brand-word">
-        <span className="brand-red">LICEO</span>
-        <span className="brand-laprida">LAPRIDA</span>
-      </span>
+    <span className={`brand-lockup brand-lockup-${variant} brand-lockup-laprida`}>
+      <img
+        className="brand-logo-laprida"
+        src="/logo.png"
+        alt="Liceo Profesional Laprida"
+        width={1024}
+        height={714}
+      />
     </span>
   );
 }
