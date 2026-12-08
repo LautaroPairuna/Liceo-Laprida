@@ -58,7 +58,7 @@ export const viewport: Viewport = { themeColor: "#f7fafc" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${display.variable} ${sans.variable}`}>
+    <html lang="es" data-brand={siteBrand.icons} className={`${display.variable} ${sans.variable}`}>
       <body>{children}</body>
     </html>
   );

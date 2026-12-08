@@ -9,6 +9,8 @@
   --mineral: #0f766e;
   --mineral-soft: #e5f7f1;
   --mineral-deep: #0b4a46;
+  --cima-red: #e10600;
+  --cima-red-deep: #9e0000;
   --enroll: #d32f2f;
   --enroll-dark: #9f1c1c;
   --ink: #18232e;
@@ -24,6 +26,59 @@
   --radius-sm: 10px;
   --radius: 18px;
   --header: 82px;
+}
+
+/* Red Cima brand: the global accent follows the red logo. Laprida keeps the green. */
+[data-brand="cima"] {
+  --maize: var(--cima-red);
+  --maize-dark: var(--cima-red-deep);
+  --maize-light: #ff5a4f;
+  --navy: #0b1f4b;
+  --navy-2: #1b2f6b;
+}
+[data-brand="cima"] .hero-accent,
+[data-brand="cima"] .hero-foot li svg,
+[data-brand="cima"] .review-score-value {
+  color: var(--maize-light);
+}
+[data-brand="cima"] .btn-accent {
+  color: white;
+  box-shadow:
+    0 6px 0 var(--cima-red-deep),
+    0 14px 28px rgba(225, 6, 0, 0.38);
+}
+[data-brand="cima"] .btn-accent:hover {
+  background: #ff3b30;
+  color: white;
+  box-shadow:
+    0 8px 0 var(--cima-red-deep),
+    0 18px 34px rgba(225, 6, 0, 0.42);
+}
+[data-brand="cima"] .hero-seal,
+[data-brand="cima"] .contact-red-steps li::before {
+  color: white;
+}
+[data-brand="cima"] .contact-red-steps li:nth-child(2)::before {
+  background: var(--navy);
+}
+[data-brand="cima"] .contact-red-steps li:nth-child(3)::before {
+  background: #fde8e6;
+  box-shadow: inset 0 0 0 2px var(--cima-red);
+  color: var(--cima-red-deep);
+}
+[data-brand="cima"] .btn-accent:active {
+  box-shadow:
+    0 2px 0 var(--cima-red-deep),
+    0 8px 16px rgba(225, 6, 0, 0.28);
+}
+[data-brand="cima"] .review-score-value {
+  text-shadow: 0 10px 28px rgba(255, 90, 79, 0.35);
+}
+[data-brand="cima"] .stars svg {
+  filter: drop-shadow(0 2px 0 rgba(158, 0, 0, 0.35));
+}
+[data-brand="cima"] .home-offers {
+  background: var(--navy);
 }
 
 * {
@@ -692,14 +747,14 @@ p {
   --format-stripe: #2ec6f5;
 }
 .format-hibrido {
-  --format-banner: linear-gradient(165deg, var(--mineral) 0%, var(--mineral-deep) 100%);
-  --format-shadow: #062f2c;
-  --format-ink: var(--mineral-deep);
+  --format-banner: linear-gradient(165deg, var(--cima-red) 0%, var(--cima-red-deep) 100%);
+  --format-shadow: #3d0000;
+  --format-ink: var(--cima-red-deep);
   --format-stripe: linear-gradient(
     180deg,
-    var(--maize) 0 34%,
-    var(--maize-dark) 34% 67%,
-    var(--mineral-soft) 67% 100%
+    var(--cima-red) 0 34%,
+    var(--cima-red-deep) 34% 67%,
+    #fde8e6 67% 100%
   );
 }
 .format-virtual {
@@ -848,7 +903,7 @@ p {
   transform: rotate(40deg);
 }
 .format-hibrido {
-  --format-stripe-solid: var(--maize);
+  --format-stripe-solid: #fde8e6;
 }
 .format-virtual {
   --format-stripe-solid: var(--sky);
@@ -978,6 +1033,30 @@ p {
 .area-rail button.is-active {
   position: relative;
   z-index: 1;
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--navy);
+}
+/* Digital catalogs: light chips with the area color as an underline, so the rail stays calm. */
+.catalog-theme-hibrido .area-rail button,
+.catalog-theme-virtual .area-rail button {
+  border-color: var(--line);
+  background: white;
+  color: var(--navy);
+  box-shadow: inset 0 -4px 0 var(--accent, var(--navy));
+}
+.catalog-theme-hibrido .area-rail button:hover,
+.catalog-theme-virtual .area-rail button:hover {
+  border-color: var(--line-strong);
+  box-shadow:
+    inset 0 -4px 0 var(--accent, var(--navy)),
+    0 8px 16px rgba(11, 31, 75, 0.12);
+}
+.catalog-theme-hibrido .area-rail button.is-active,
+.catalog-theme-virtual .area-rail button.is-active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: white;
   box-shadow:
     0 0 0 2px var(--paper),
     0 0 0 4px var(--navy);
@@ -1264,26 +1343,26 @@ p {
   --catalog-stripe: #2ec6f5;
 }
 .catalog-theme-hibrido {
-  --navy: #0b4a46;
-  --navy-2: #0f766e;
-  --blue: #0f766e;
-  --sky: #2fbf7a;
-  --sky-soft: #e5f7f1;
-  --paper: #f3faf8;
-  --ink: #12332f;
-  --muted: #3d5f5b;
-  --line: #c9e3de;
-  --line-strong: #a9cdc6;
-  --maize: #2fbf7a;
-  --catalog-dot: rgba(15, 118, 110, 0.2);
-  --catalog-banner: linear-gradient(165deg, var(--mineral) 0%, var(--mineral-deep) 100%);
+  --navy: #0b1f4b;
+  --navy-2: #1b2f6b;
+  --blue: #1b2f6b;
+  --sky: #e10600;
+  --sky-soft: #eef1f7;
+  --paper: #f6f7fa;
+  --ink: #1a1f2e;
+  --muted: #545a6b;
+  --line: #dde2ec;
+  --line-strong: #c3cada;
+  --maize: #e10600;
+  --catalog-dot: rgba(11, 31, 75, 0.14);
+  --catalog-banner: linear-gradient(165deg, var(--cima-red) 0%, var(--cima-red-deep) 100%);
   --catalog-stripe: linear-gradient(
     180deg,
-    var(--maize) 0 34%,
-    var(--maize-dark) 34% 67%,
-    var(--mineral-soft) 67% 100%
+    var(--cima-red) 0 34%,
+    var(--cima-red-deep) 34% 67%,
+    #fde8e6 67% 100%
   );
-  --format-ink: #0b4a46;
+  --format-ink: #9e0000;
 }
 .catalog-theme-virtual {
   --navy: #082f5b;
@@ -1353,7 +1432,7 @@ p {
   width: min(1280px, calc(100% - 48px));
   margin-inline: auto;
   display: grid;
-  grid-template-columns: auto minmax(0, 1.3fr) minmax(260px, 340px);
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 340px);
   gap: 32px;
   align-items: center;
   padding: 32px 0 32px 18px;
@@ -1640,7 +1719,7 @@ p {
   outline: 3px solid color-mix(in srgb, var(--blue) 40%, transparent);
 }
 .catalog-theme-hibrido .catalog-filters input[type="search"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%230b4a46' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%230b1f4b' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
 }
 .catalog-theme-virtual .catalog-filters input[type="search"] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23082f5b' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
@@ -2290,7 +2369,7 @@ p {
   }
   .contact-halves[data-count="1"]:has(.contact-red) {
     background-color: var(--paper);
-    background-image: radial-gradient(circle, rgba(12, 116, 212, 0.2) 1.4px, transparent 1.4px);
+    background-image: radial-gradient(circle, rgba(225, 6, 0, 0.18) 1.4px, transparent 1.4px);
     background-size: 22px 22px;
   }
   .contact-halves[data-count="1"] .contact-red {
@@ -2609,7 +2688,7 @@ p {
 }
 .contact-red {
   background-color: var(--paper);
-  background-image: radial-gradient(circle, rgba(12, 116, 212, 0.2) 1.4px, transparent 1.4px);
+  background-image: radial-gradient(circle, rgba(225, 6, 0, 0.18) 1.4px, transparent 1.4px);
   background-size: 22px 22px;
   color: var(--ink);
 }

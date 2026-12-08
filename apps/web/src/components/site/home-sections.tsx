@@ -69,7 +69,11 @@ export function CatalogSection({ content, courses }: { content: SiteContent; cou
                   <span className="format-lockup">
                     <img
                       className="format-logo"
-                      src="/red-cima-logo-inverse.png"
+                      src={
+                        item.id === "hibrido"
+                          ? "/red-cima-logo-white.png"
+                          : "/red-cima-logo-inverse.png"
+                      }
                       alt="Red Cima"
                       width={491}
                       height={192}

@@ -18,14 +18,14 @@ export const modalities: Modality[] = [
     name: "Híbridos",
     label: "Híbrido",
     detail: "Material de estudio en el campus y clases en vivo por Zoom.",
-    tone: "#12392a",
+    tone: "#9e0000",
   },
   {
     id: "virtual",
     name: "Virtuales",
     label: "Virtual",
     detail: "Sin clases en vivo. Avanzás en tu propio tiempo.",
-    tone: "#3b1654",
+    tone: "#0b1f4b",
   },
 ];
 
@@ -48,13 +48,13 @@ export const intakes = [
 ];
 
 const digitalAccents: Record<string, string> = {
-  educacion: "#7c649e",
-  administrativa: "#3e7560",
-  salud: "#b15e66",
-  tecnica: "#2f5e4c",
-  informatica: "#4e8a72",
-  laboral: "#6a508c",
-  mineria: "#8e4a52",
+  educacion: "#1b2f6b",
+  administrativa: "#0b1f4b",
+  salud: "#2c4a7c",
+  tecnica: "#3a4660",
+  informatica: "#3d5a99",
+  laboral: "#4a5878",
+  mineria: "#8a1c24",
 };
 
 const catalogAccents: Record<Format, Record<string, string>> = {

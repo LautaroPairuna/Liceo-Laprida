@@ -139,17 +139,7 @@ function CatalogBanner({ modality, content }: { modality: Format; content: SiteC
         </div>
       )}
       <div className={`catalog-banner-inner${digital ? "" : " catalog-banner-inner-liceo"}`}>
-        {digital ? (
-          <span className="format-lockup catalog-lockup">
-            <img
-              className="format-logo"
-              src="/red-cima-logo-inverse.png"
-              alt="Red Cima"
-              width={491}
-              height={192}
-            />
-          </span>
-        ) : (
+        {digital ? null : (
           <span className="catalog-banner-logo">
             <img src="/logo.webp" alt="Liceo Profesional Laprida" width="360" height="251" />
           </span>
